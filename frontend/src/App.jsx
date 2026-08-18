@@ -144,53 +144,101 @@ function App() {
   }
 
   return (
-    <div>
-      <h1>AI Wallet Copilot</h1>
-      <p>Connect your wallet to get started.</p>
-
-      <button onClick={connectWallet}>Connect Wallet</button>
-
-      {address && <p>Connected: {address}</p>}
-
-      {address && <button onClick={fetchBalance}>Check Balance</button>}
-
-      {balance !== null && <p>Balance: {balance} OKB</p>}
-
-      {address && <button onClick={fetchTxCount}>Check Transaction Count</button>}
-
-      {txCount !== null && <p>Total transactions sent: {txCount}</p>}
-
-      {balance !== null && txCount !== null && (
-        <button onClick={analyzeWallet} disabled={isAnalyzing}>
-          {isAnalyzing ? 'Analyzing...' : 'Analyze My Wallet'}
-        </button>
-      )}
-
-      {summary && <p>{summary}</p>}
-
-      <hr />
-
-      <h2>Wallet Lookup</h2>
-      <p>Check any address before you trust it — balance, transaction count, and whether it's a regular wallet or a smart contract.</p>
-
-      <input
-        type="text"
-        placeholder="Paste any wallet address (0x...)"
-        value={lookupAddress}
-        onChange={(e) => setLookupAddress(e.target.value)}
-      />
-
-      <button onClick={lookupWallet} disabled={isLookingUp}>
-        {isLookingUp ? 'Looking up...' : 'Look Up Address'}
-      </button>
-
-      {lookupResult && (
-        <div>
-          <p>Balance: {lookupResult.balance} OKB</p>
-          <p>Total transactions sent: {lookupResult.txCount}</p>
-          <p>Type: {lookupResult.isContract ? 'Smart Contract' : 'Regular Wallet'}</p>
+    <div className="min-h-screen bg-white py-10 px-4">
+      <div className="max-w-xl mx-auto space-y-6">
+        <div className="text-center border-b border-black pb-6">
+          <h1 className="text-4xl font-bold text-black tracking-tight">Trust Layer</h1>
+          <p className="text-black/70 mt-1">Connect your wallet to get started.</p>
         </div>
-      )}
+
+        <div className="border border-black rounded-lg p-6 space-y-3">
+          <button
+            onClick={connectWallet}
+            className="w-full bg-black hover:bg-white hover:text-black text-white font-medium px-4 py-2 rounded-md border border-black transition-colors"
+          >
+            Connect Wallet
+          </button>
+
+          {address && <p className="text-sm text-black/60 break-all">Connected: {address}</p>}
+
+          {address && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={fetchBalance}
+                className="flex-1 bg-white hover:bg-black hover:text-white text-black border border-black px-4 py-2 rounded-md text-sm transition-colors"
+              >
+                Check Balance
+              </button>
+              <button
+                onClick={fetchTxCount}
+                className="flex-1 bg-white hover:bg-black hover:text-white text-black border border-black px-4 py-2 rounded-md text-sm transition-colors"
+              >
+                Check Transaction Count
+              </button>
+            </div>
+          )}
+
+          {balance !== null && (
+            <p className="text-black">Balance: <span className="font-semibold">{balance} OKB</span></p>
+          )}
+
+          {txCount !== null && (
+            <p className="text-black">Total transactions sent: <span className="font-semibold">{txCount}</span></p>
+          )}
+
+          {balance !== null && txCount !== null && (
+            <button
+              onClick={analyzeWallet}
+              disabled={isAnalyzing}
+              className="w-full bg-black hover:bg-white hover:text-black text-white disabled:opacity-40 px-4 py-2 rounded-md border border-black transition-colors"
+            >
+              {isAnalyzing ? 'Analyzing...' : 'Analyze My Wallet'}
+            </button>
+          )}
+
+          {summary && (
+            <p className="bg-white border border-black text-black rounded-md p-3 text-sm leading-relaxed">
+              {summary}
+            </p>
+          )}
+        </div>
+
+        <div className="border border-black rounded-lg p-6 space-y-3">
+          <h2 className="text-xl font-semibold text-black">Wallet Lookup</h2>
+          <p className="text-sm text-black/70">
+            Check any address before you trust it — balance, transaction count, and whether it's a regular wallet or a smart contract.
+          </p>
+
+          <input
+            type="text"
+            placeholder="Paste any wallet address (0x...)"
+            value={lookupAddress}
+            onChange={(e) => setLookupAddress(e.target.value)}
+            className="w-full border border-black rounded-md px-3 py-2 text-sm text-black placeholder-black/40 focus:outline-none focus:ring-2 focus:ring-black"
+          />
+
+          <button
+            onClick={lookupWallet}
+            disabled={isLookingUp}
+            className="w-full bg-black hover:bg-white hover:text-black text-white disabled:opacity-40 px-4 py-2 rounded-md text-sm border border-black transition-colors"
+          >
+            {isLookingUp ? 'Looking up...' : 'Look Up Address'}
+          </button>
+
+          {lookupResult && (
+            <div className="text-sm text-black space-y-1 border border-black rounded-md p-3">
+              <p>Balance: <span className="font-semibold">{lookupResult.balance} OKB</span></p>
+              <p>Total transactions sent: <span className="font-semibold">{lookupResult.txCount}</span></p>
+              <p>
+                Type:{' '}
+                <span className="font-semibold border border-black rounded px-2 py-0.5">
+                  {lookupResult.isContract ? 'Smart Contract' : 'Regular Wallet'}
+                </span>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
