@@ -1,11 +1,14 @@
 import { useState } from 'react'
 
 const XLAYER_TESTNET_RPC = 'https://testrpc.xlayer.tech/terigon'
+const BACKEND_URL = 'http://localhost:3001'
 
 function App() {
   const [address, setAddress] = useState(null)
   const [balance, setBalance] = useState(null)
   const [txCount, setTxCount] = useState(null)
+  const [summary, setSummary] = useState(null)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
 
   async function connectWallet() {
     if (!window.okxwallet) {
@@ -52,6 +55,31 @@ function App() {
     setTxCount(count)
   }
 
+  async function analyzeWallet() {
+    setIsAnalyzing(true)
+    setSummary(null)
+
+    try {
+      const response = await fetch(`${BACKEND_URL}/summarize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address, balance, txCount })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setSummary(`Error: ${data.error}`)
+      } else {
+        setSummary(data.summary)
+      }
+    } catch (err) {
+      setSummary('Could not reach the backend server. Is it running?')
+    } finally {
+      setIsAnalyzing(false)
+    }
+  }
+
   return (
     <div>
       <h1>AI Wallet Copilot</h1>
@@ -68,6 +96,14 @@ function App() {
       {address && <button onClick={fetchTxCount}>Check Transaction Count</button>}
 
       {txCount !== null && <p>Total transactions sent: {txCount}</p>}
+
+      {balance !== null && txCount !== null && (
+        <button onClick={analyzeWallet} disabled={isAnalyzing}>
+          {isAnalyzing ? 'Analyzing...' : 'Analyze My Wallet'}
+        </button>
+      )}
+
+      {summary && <p>{summary}</p>}
     </div>
   )
 }
