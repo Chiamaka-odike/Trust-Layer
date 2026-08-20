@@ -7,12 +7,17 @@ const cors = require('cors')
 const app = express()
 const PORT = process.env.PORT || 3001
 
-// Only allow requests from our frontend (running on localhost:5173).
-// Without this, the browser blocks the frontend from talking to this server.
-app.use(cors({ origin: 'http://localhost:5173' }))
+// Allow the frontend's localhost and loopback development URLs.
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173']
+}))
 
 // Lets us read JSON data sent in a request body as req.body
 app.use(express.json())
+
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'ai-wallet-copilot-backend' })
+})
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 const AI_MODEL = process.env.AI_MODEL || 'openai/gpt-oss-20b:free'
